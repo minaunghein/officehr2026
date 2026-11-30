@@ -25,7 +25,7 @@ class ClockButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so the .tr() label rebuilds when the language changes.
-    context.locale;
+    Localizations.localeOf(context);
     final attendanceAsync = ref.watch(attendanceProvider);
     final attendanceState = attendanceAsync.value;
     final currentUser = ref.watch(currentUserProvider);

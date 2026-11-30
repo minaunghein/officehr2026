@@ -50,7 +50,7 @@ class AttendanceAmendmentsTab extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so card labels and buttons re-translate.
-    context.locale;
+    Localizations.localeOf(context);
     final filter = useState(_StatusFilter.all);
     final rangeStart = useState<DateTime?>(null);
     final rangeEnd = useState<DateTime?>(null);

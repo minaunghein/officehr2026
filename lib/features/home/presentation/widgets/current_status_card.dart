@@ -81,7 +81,7 @@ class CurrentStatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so .tr() labels rebuild when the language changes.
-    context.locale;
+    Localizations.localeOf(context);
     final theme = Theme.of(context);
     final access = ref.watch(sessionAccessProvider);
     final attendanceAsync = ref.watch(attendanceProvider);

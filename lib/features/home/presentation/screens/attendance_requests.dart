@@ -17,7 +17,7 @@ class AttendanceRequestsScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so tab labels and bodies re-translate.
-    context.locale;
+    Localizations.localeOf(context);
     final theme = Theme.of(context);
     final access = ref.watch(sessionAccessProvider);
     final showTabs = access.viewPunches && access.viewOwnClockRequests;

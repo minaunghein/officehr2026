@@ -25,7 +25,7 @@ class MyClockRequestsTab extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so card labels and cancel buttons re-translate.
-    context.locale;
+    Localizations.localeOf(context);
     final requestsAsync = ref.watch(myClockRequestsProvider);
     final access = ref.watch(sessionAccessProvider);
     final selectedStatus = useState<ClockRequestStatus?>(null);

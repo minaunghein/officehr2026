@@ -24,7 +24,7 @@ class ClockRequestsScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Depend on the locale so card labels and decision buttons re-translate.
-    context.locale;
+    Localizations.localeOf(context);
     final access = ref.watch(sessionAccessProvider);
     final requestsAsync = ref.watch(clockRequestsReviewProvider);
     final selectedStatus = useState<ClockRequestStatus?>(null);
