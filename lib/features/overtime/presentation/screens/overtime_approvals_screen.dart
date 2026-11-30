@@ -44,6 +44,8 @@ class OvertimeApprovalsScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Depend on the locale so card labels and decision buttons re-translate.
+    context.locale;
     final filter = useState(_Filter.pending);
     final requestsAsync = ref.watch(allOvertimeRequestsProvider);
     final currentUserId = ref.watch(currentUserProvider).value?.userId ?? '';

@@ -6,13 +6,13 @@ class SettingsOption<T> {
   const SettingsOption({
     required this.value,
     required this.label,
-    required this.icon,
+    // required this.icon,
     required this.selected,
   });
 
   final T value;
   final String label;
-  final IconData icon;
+  // final IconData icon;
   final bool selected;
 }
 
@@ -69,7 +69,7 @@ class _OptionSheet<T> extends StatelessWidget {
                 selectedTileColor: theme.colorScheme.surfaceContainerHighest,
                 selectedColor: theme.colorScheme.onSurface,
                 iconColor: theme.colorScheme.onSurfaceVariant,
-                leading: Icon(option.icon),
+                // leading: Icon(option.icon),
                 title: Text(option.label),
                 trailing: option.selected
                     ? const Icon(Icons.check_rounded)

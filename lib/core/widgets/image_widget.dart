@@ -20,6 +20,7 @@ class ImageWidget extends ConsumerWidget {
     this.boxFit = BoxFit.cover,
     this.color,
     this.placeholder,
+    this.progressIndicator,
   });
 
   final String? imageUrl;
@@ -28,6 +29,7 @@ class ImageWidget extends ConsumerWidget {
   final BoxFit boxFit;
   final Color? color;
   final Widget? placeholder;
+  final Widget? progressIndicator;
 
   factory ImageWidget.product({
     String? imageUrl,
@@ -156,6 +158,7 @@ class ImageWidget extends ConsumerWidget {
     int? cacheWidth,
     int? cacheHeight,
   }) {
+    final indicator = progressIndicator;
     return CachedNetworkImage(
       imageUrl: imageUrl,
       httpHeaders: ref.watch(authImageHeadersProvider),
@@ -166,8 +169,9 @@ class ImageWidget extends ConsumerWidget {
       fit: boxFit,
       color: color,
       fadeInDuration: AppDurs.k100MLS,
-      progressIndicatorBuilder: (_, _, _) =>
-          ContainerShimmer(width: width, height: height),
+      progressIndicatorBuilder: indicator != null
+          ? (_, _, _) => Center(child: indicator)
+          : (_, _, _) => ContainerShimmer(width: width, height: height),
       errorWidget: (_, _, _) => _buildErrorFallback(),
     );
   }

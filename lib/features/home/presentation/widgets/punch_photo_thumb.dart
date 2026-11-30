@@ -48,33 +48,51 @@ class PunchPhotoThumb extends ConsumerWidget {
   }
 }
 
-/// Shows the punch photo in a larger, dismissible preview.
+/// Shows the punch photo in a larger, dismissible preview. Rendered as a
+/// full-screen dark viewer so there is no white flash or size jump while the
+/// photo downloads.
 Future<void> showPunchPhotoPreview(
   BuildContext context, {
   required String imageUrl,
 }) {
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      clipBehavior: Clip.antiAlias,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
-      child: Stack(
-        children: [
-          ImageWidget(
-            imageUrl: imageUrl,
-            width: double.infinity,
-            boxFit: BoxFit.contain,
-          ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: IconButton.filled(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              icon: const Icon(Icons.close_rounded, size: 18),
+    barrierColor: Colors.black.withValues(alpha: 0.92),
+    builder: (dialogContext) => Material(
+      color: Colors.transparent,
+      child: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.of(dialogContext).pop(),
+              child: InteractiveViewer(
+                child: ImageWidget(
+                  imageUrl: imageUrl,
+                  width: double.infinity,
+                  height: double.infinity,
+                  boxFit: BoxFit.contain,
+                  progressIndicator: const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.5,
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton.filled(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

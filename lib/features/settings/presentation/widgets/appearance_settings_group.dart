@@ -29,11 +29,11 @@ class AppearanceSettingsGroup extends ConsumerWidget {
             SettingsOption(
               value: mode,
               label: mode.displayName.tr(),
-              icon: switch (mode) {
-                OfficeHrThemeMode.system => Icons.brightness_auto_rounded,
-                OfficeHrThemeMode.light => Icons.light_mode_rounded,
-                OfficeHrThemeMode.dark => Icons.dark_mode_rounded,
-              },
+              // icon: switch (mode) {
+              //   OfficeHrThemeMode.system => Icons.brightness_auto_rounded,
+              //   OfficeHrThemeMode.light => Icons.light_mode_rounded,
+              //   OfficeHrThemeMode.dark => Icons.dark_mode_rounded,
+              // },
               selected: mode == themeMode,
             ),
         ],
@@ -54,7 +54,7 @@ class AppearanceSettingsGroup extends ConsumerWidget {
               label: locale.languageCode == AppLocale.myanmar.languageCode
                   ? 'Myanmar'.tr()
                   : 'English'.tr(),
-              icon: Icons.translate_rounded,
+              // icon: Icons.translate_rounded,
               selected: locale.languageCode == context.locale.languageCode,
             ),
         ],

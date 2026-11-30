@@ -49,7 +49,7 @@ class SettingsTile extends StatelessWidget {
       enabled: enabled,
       minTileHeight: kMinInteractiveDimension,
       minVerticalPadding: AppSizes.xxs,
-      contentPadding: EdgeInsets.zero,
+      contentPadding: EdgeInsets.symmetric(horizontal: AppSizes.sm),
       titleAlignment: ListTileTitleAlignment.center,
       minLeadingWidth: 0,
       horizontalTitleGap: AppSizes.sm,

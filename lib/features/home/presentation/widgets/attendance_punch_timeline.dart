@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_hr/core/constants/app_colors.dart';
 import 'package:office_hr/core/constants/app_sizes.dart';
 import 'package:office_hr/features/home/domain/entities/attendance_punch.dart';
 import 'package:office_hr/shared/date_formatter.dart';
@@ -116,7 +117,7 @@ class AttendancePunchTile extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: AppColors.grey600.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 22),

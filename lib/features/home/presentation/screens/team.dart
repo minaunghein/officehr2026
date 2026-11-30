@@ -17,6 +17,8 @@ class TeamScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Depend on the locale so quick-action labels re-translate.
+    context.locale;
     final session = ref.watch(currentUserProvider).value;
     final departmentId = session?.workInfo?.departmentId ?? '';
     final departmentTitle = session?.departmentTitle.trim() ?? '';
