@@ -30,7 +30,10 @@ class AppConfig {
   }
 
   static Future<AppConfig> load() async {
-    final configFile = _getConfigFileName();
+    final configFile = configFileNameForFlavor(
+      appFlavor,
+      isRelease: kReleaseMode,
+    );
 
     try {
       final configString = await rootBundle.loadString('config/$configFile');
@@ -70,15 +73,17 @@ class AppConfig {
     }
   }
 
-  /// Resolves the config JSON from the build `--flavor` (Flutter injects the
-  /// `FLAVOR` dart-define automatically). Falls back to [kReleaseMode] when
-  /// no flavor was passed (e.g. plain `flutter run` or `flutter test`).
-  static String _getConfigFileName() {
-    const flavor = String.fromEnvironment('FLAVOR');
+  /// Resolves the config JSON from Flutter's build flavor, falling back to
+  /// the build mode when no flavor was passed.
+  @visibleForTesting
+  static String configFileNameForFlavor(
+    String? flavor, {
+    required bool isRelease,
+  }) {
     return switch (flavor) {
       'dev' => 'dev.json',
       'prod' => 'prod.json',
-      _ => kReleaseMode ? 'prod.json' : 'dev.json',
+      _ => isRelease ? 'prod.json' : 'dev.json',
     };
   }
 

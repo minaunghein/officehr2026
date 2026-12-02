@@ -261,6 +261,10 @@ class CompanySetupNotifier extends _$CompanySetupNotifier {
   /// is probed as `https://` first, then `http://`, so the working scheme is
   /// picked automatically. Explicitly typed schemes are used as-is.
   static List<String> _candidateBaseUrls(String rawInput) {
+    if (rawInput.trim().toLowerCase() == 'tps') {
+      final fallback = ApiConfig.normalizeBaseUrl(ApiConfig.fallbackBaseUrl);
+      return fallback == null ? const [] : [fallback];
+    }
     final value = rawInput.trim().replaceAll(RegExp(r'\s+'), '');
     if (value.isEmpty) return const [];
 

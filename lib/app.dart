@@ -23,8 +23,32 @@ class OfficeHrApp extends ConsumerWidget {
       locale: context.locale,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
+      builder: (context, child) => DismissKeyboardOnTapOutside(child: child!),
       routerConfig: router,
       scaffoldMessengerKey: rootScaffoldMessengerKey,
+    );
+  }
+}
+
+/// Makes outside taps dismiss text input on touch devices as well as desktop.
+class DismissKeyboardOnTapOutside extends StatelessWidget {
+  const DismissKeyboardOnTapOutside({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Actions(
+      actions: {
+        EditableTextTapOutsideIntent:
+            CallbackAction<EditableTextTapOutsideIntent>(
+              onInvoke: (intent) {
+                intent.focusNode.unfocus();
+                return null;
+              },
+            ),
+      },
+      child: child,
     );
   }
 }
