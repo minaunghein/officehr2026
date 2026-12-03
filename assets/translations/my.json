@@ -763,6 +763,7 @@
   "Checking API...": "API စစ်ဆေးနေသည်...",
   "Enter a valid API base URL, e.g. api.officehr.com.": "မှန်ကန်သော API လိပ်စာ ထည့်ပါ (ဥပမာ api.officehr.com)။",
   "The server responded with an unexpected status.": "ဆာဗာ တုံ့ပြန်မှု မမျှော်လင့်။",
+  "The server returned invalid company information.": "ဆာဗာမှ ပြန်လာသော ကုမ္ပဏီအချက်အလက် မမှန်ကန်ပါ။",
   "The API health check failed.": "API စစ်ဆေးမှု မအောင်မြင်။",
   "Could not reach the API. Check the URL and your internet connection, then try again.": "API သို့ မဆက်သွယ်နိုင်။ URL နှင့် အင်တာနက် စစ်ဆေးပြီး ပြန်စမ်းပါ။"
 }

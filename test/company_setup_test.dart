@@ -19,6 +19,8 @@ void main() {
     server.listen((request) {
       requestedPaths.add(request.uri.path);
       request.response.statusCode = 200;
+      request.response.headers.contentType = ContentType.json;
+      request.response.write('{"success":true,"data":{"name":"TPS"}}');
       request.response.close();
     });
     final previousFallback = ApiConfig.fallbackBaseUrl;
@@ -43,13 +45,56 @@ void main() {
     );
 
     expect(result, isNull);
-    expect(requestedPaths, ['/api/v1/health']);
+    expect(requestedPaths, ['/api/v1/public/company']);
     expect(container.read(apiBaseUrlProvider).value, fallback);
+    expect(await container.read(companyNameProvider.future), 'TPS');
     expect(ApiConfig.currentBaseUrl, fallback);
     expect(
       (await SharedPreferences.getInstance()).getString(ApiBaseUrl.storageKey),
       fallback,
     );
+    final restarted = ProviderContainer(retry: (count, error) => null);
+    addTearDown(restarted.dispose);
+    expect(await restarted.read(companyNameProvider.future), 'TPS');
+    expect(requestedPaths, ['/api/v1/public/company']);
+  });
+
+  test('invalid company response does not replace the saved company', () async {
+    SharedPreferences.setMockInitialValues({});
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    var valid = true;
+    server.listen((request) {
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(
+        valid
+            ? '{"success":true,"data":{"name":"TPS"}}'
+            : '{"success":true,"data":{}}',
+      );
+      request.response.close();
+    });
+    final container = ProviderContainer(retry: (count, error) => null);
+    final subscription = container.listen(companySetupProvider, (_, _) {});
+    addTearDown(() async {
+      subscription.close();
+      container.dispose();
+      ApiConfig.currentBaseUrl = '';
+      await server.close(force: true);
+    });
+    await container.read(companySetupProvider.future);
+    final url = 'http://127.0.0.1:${server.port}';
+    await HttpOverrides.runWithHttpOverrides(() async {
+      expect(
+        await container.read(companySetupProvider.notifier).submitBaseUrl(url),
+        isNull,
+      );
+      valid = false;
+      expect(
+        await container.read(companySetupProvider.notifier).submitBaseUrl(url),
+        isNotNull,
+      );
+    }, _LocalHttpOverrides());
+    expect(container.read(apiBaseUrlProvider).value, url);
+    expect(await container.read(companyNameProvider.future), 'TPS');
   });
 
   test(

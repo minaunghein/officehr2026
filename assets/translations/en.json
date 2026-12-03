@@ -763,6 +763,7 @@
   "Checking API...": "Checking API...",
   "Enter a valid API base URL, e.g. api.officehr.com.": "Enter a valid API base URL, e.g. api.officehr.com.",
   "The server responded with an unexpected status.": "The server responded with an unexpected status.",
+  "The server returned invalid company information.": "The server returned invalid company information.",
   "The API health check failed.": "The API health check failed.",
   "Could not reach the API. Check the URL and your internet connection, then try again.": "Could not reach the API. Check the URL and your internet connection, then try again."
 }

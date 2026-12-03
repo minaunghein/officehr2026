@@ -11,6 +11,7 @@ import 'package:office_hr/features/auth/domain/usecases/get_session.dart';
 import 'package:office_hr/features/auth/domain/usecases/change_password_usecase.dart';
 import 'package:office_hr/features/auth/domain/usecases/login_usecase.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart' show FutureProvider;
 
 part 'auth_providers.g.dart';
 
@@ -221,17 +222,82 @@ class ChangePasswordNotifier extends _$ChangePasswordNotifier {
   }
 }
 
+const _companyNameKey = 'setup_company_name';
+const _companyNameUrlKey = 'setup_company_name_url';
+const _companyPath = '/api/v1/public/company';
+
+final companyNameProvider = FutureProvider<String?>((ref) async {
+  final baseUrl = await ref.watch(apiBaseUrlProvider.future);
+  if (baseUrl == null || baseUrl.isEmpty) return null;
+  final storage = ref.read(secureStorageProvider);
+  final storedUrl = await readStoredValue(storage, _companyNameUrlKey);
+  final storedName = await readStoredValue(storage, _companyNameKey);
+  if (storedUrl == baseUrl && storedName != null && storedName.isNotEmpty) {
+    return storedName;
+  }
+  // Existing installations may have a saved URL but no saved company name.
+  final result = await _fetchCompany(baseUrl);
+  if (result.name != null) {
+    await writeStoredValue(storage, _companyNameKey, result.name!);
+    await writeStoredValue(storage, _companyNameUrlKey, baseUrl);
+  }
+  return result.name;
+});
+
+Future<({String? name, String? error})> _fetchCompany(String baseUrl) async {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+      headers: const {'Accept': 'application/json'},
+    ),
+  );
+  try {
+    final response = await dio.get<dynamic>(_companyPath);
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    final name = data is Map ? data['name'] : null;
+    if (response.statusCode == 200 &&
+        body is Map &&
+        body['success'] == true &&
+        name is String &&
+        name.trim().isNotEmpty) {
+      return (name: name.trim(), error: null);
+    }
+    return (
+      name: null,
+      error: 'The server returned invalid company information.'.tr(),
+    );
+  } on DioException catch (error) {
+    final status = error.response?.statusCode;
+    if (status != null) {
+      return (
+        name: null,
+        error:
+            '${'The server responded with an unexpected status.'.tr()} (HTTP $status)',
+      );
+    }
+    return (
+      name: null,
+      error:
+          'Could not reach the API. Check the URL and your internet connection, then try again.'
+              .tr(),
+    );
+  } finally {
+    dio.close(force: true);
+  }
+}
+
 @riverpod
 class CompanySetupNotifier extends _$CompanySetupNotifier {
-  static const healthPath = '/api/v1/health';
-
   @override
   Future<bool> build() async {
     final storedBaseUrl = await ref.watch(apiBaseUrlProvider.future);
     return storedBaseUrl != null && storedBaseUrl.isNotEmpty;
   }
 
-  /// Normalizes the typed value, verifies it with `GET /api/v1/health`, and
+  /// Normalizes the typed value, verifies it with `GET /api/v1/public/company`, and
   /// only then persists it as the app-wide API base URL. Returns `null` on
   /// success or a localized error message when the URL is invalid/unreachable.
   Future<String?> submitBaseUrl(String rawInput) async {
@@ -243,18 +309,23 @@ class CompanySetupNotifier extends _$CompanySetupNotifier {
     final previousState = state;
     state = const AsyncValue.loading();
 
-    String? healthError;
+    String? companyError;
     for (final baseUrl in candidates) {
-      healthError = await _checkHealth(baseUrl);
-      if (healthError == null) {
+      final result = await _fetchCompany(baseUrl);
+      companyError = result.error;
+      if (result.name != null) {
+        final storage = ref.read(secureStorageProvider);
+        await writeStoredValue(storage, _companyNameKey, result.name!);
+        await writeStoredValue(storage, _companyNameUrlKey, baseUrl);
         await ref.read(apiBaseUrlProvider.notifier).setBaseUrl(baseUrl);
+        ref.invalidate(companyNameProvider);
         state = const AsyncValue.data(true);
         return null;
       }
     }
 
     state = previousState;
-    return healthError;
+    return companyError;
   }
 
   /// Scheme-less input (e.g. `api.officehr.com` or `193.180.208.196:3001`)
@@ -276,32 +347,6 @@ class CompanySetupNotifier extends _$CompanySetupNotifier {
         .map(ApiConfig.normalizeBaseUrl)
         .whereType<String>()
         .toList();
-  }
-
-  Future<String?> _checkHealth(String baseUrl) async {
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
-        headers: const {'Accept': 'application/json'},
-      ),
-    );
-
-    try {
-      final response = await dio.get<dynamic>(healthPath);
-      if (response.statusCode == 200) return null;
-      return '${'The server responded with an unexpected status.'.tr()} (HTTP ${response.statusCode})';
-    } on DioException catch (error) {
-      final status = error.response?.statusCode;
-      if (status != null) {
-        return '${'The API health check failed.'.tr()} (HTTP $status)';
-      }
-      return 'Could not reach the API. Check the URL and your internet connection, then try again.'
-          .tr();
-    } finally {
-      dio.close(force: true);
-    }
   }
 }
 

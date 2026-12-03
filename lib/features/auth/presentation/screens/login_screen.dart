@@ -68,6 +68,7 @@ class LoginScreenContent extends HookConsumerWidget {
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final loginState = ref.watch(loginProvider);
     final isLoading = loginState.isLoading;
+    final companyName = ref.watch(companyNameProvider).value;
 
     return Scaffold(
       body: SafeArea(
@@ -125,26 +126,27 @@ class LoginScreenContent extends HookConsumerWidget {
                         const SizedBox(height: 8),
                         Column(
                           children: [
-                            RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                                children: [
-                                  TextSpan(text: 'for '.tr()),
-                                  TextSpan(
-                                    text: 'Acme Global Corp'.tr(),
-                                    style: TextStyle(
-                                      color: colorScheme.onSurface,
-                                      fontWeight: FontWeight.w600,
+                            if (companyName != null)
+                              RichText(
+                                textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.7,
                                     ),
                                   ),
-                                ],
+                                  children: [
+                                    TextSpan(text: 'for '.tr()),
+                                    TextSpan(
+                                      text: companyName,
+                                      style: TextStyle(
+                                        color: colorScheme.onSurface,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
                             TextButton(
                               onPressed: () {
                                 context.push(AppRoutes.companySetup);
@@ -207,33 +209,13 @@ class LoginScreenContent extends HookConsumerWidget {
                                     },
                                   ),
                                   const SizedBox(height: 16),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Password'.tr(),
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: colorScheme.onSurface
-                                              .withValues(alpha: 0.8),
-                                        ),
+                                  Text(
+                                    'Password'.tr(),
+                                    style: textTheme.labelLarge?.copyWith(
+                                      color: colorScheme.onSurface.withValues(
+                                        alpha: 0.8,
                                       ),
-                                      TextButton(
-                                        onPressed: isLoading ? null : () {},
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        child: Text(
-                                          'Forgot Password?'.tr(),
-                                          style: textTheme.labelLarge?.copyWith(
-                                            color: colorScheme.primary,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                   const SizedBox(height: 8),
                                   TextFormField(
